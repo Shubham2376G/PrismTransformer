@@ -57,49 +57,36 @@ All paper results use 8× H100 80GB with `torchrun`. Pass `--wandb_log=False` to
 ### Prism (main results, Table 2)
 
 ```bash
-torchrun --standalone --nproc_per_node=8 training.py config/config_s.py --seed=1337 --wandb_run_name=prism_s_1337
-torchrun --standalone --nproc_per_node=8 training.py config/config_m.py --seed=1337 --wandb_run_name=prism_m_1337
-torchrun --standalone --nproc_per_node=8 training.py config/config_l.py --seed=1337 --wandb_run_name=prism_l_1337
+torchrun --standalone --nproc_per_node=8 training.py config/config_s.py --wandb_run_name=prism_s_1337
+
 ```
 
 ### Uniform baseline
 
-The baseline is the same model with a uniform schedule:
+Change the model file in the training.py file
 
 ```bash
-UNIFORM_S="(12,12,12,12,12,12,12,12,12,12,12,12)"
-UNIFORM_ML="(16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16)"
 
-torchrun --standalone --nproc_per_node=8 training.py config/config_s.py --n_heads_per_layer="$UNIFORM_S"  --seed=1337 --wandb_run_name=base_s_1337
-torchrun --standalone --nproc_per_node=8 training.py config/config_m.py --n_heads_per_layer="$UNIFORM_ML" --seed=1337 --wandb_run_name=base_m_1337
-torchrun --standalone --nproc_per_node=8 training.py config/config_l.py --n_heads_per_layer="$UNIFORM_ML" --seed=1337 --wandb_run_name=base_l_1337
+torchrun --standalone --nproc_per_node=8 training.py config/config_s.py --wandb_run_name=base_s_1337
+
 ```
 
 ### Seeds
 
-Every configuration in the paper was trained with three seeds: `1337`, `1234`, and `1120`. Repeat each command above with `--seed=1234` and `--seed=1120` (and a matching `--wandb_run_name`).
+Every configuration in the paper was trained with three seeds: `1337`, `1234`, and `1120`.
 
-### Configurations and schedules
-
-| Config | Params | Layers | d_model | h_base | Prism schedule (heads per layer) | d_h per phase | Global batch | Peak LR | Iters | Warmup | Tokens |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| `config_s.py` | 124M | 12 | 768 | 12 | 3,3, 6,6, 8,8, 12×6 | 256, 128, 96, 64 | 0.25M | 6.0e-4 | 11,000 | 200 | 2.88B |
-| `config_m.py` | 354M | 24 | 1024 | 16 | 4,4,4, 8,8,8, 16×18 | 256, 128, 64 | 0.25M | 3.0e-4 | 40,000 | 1,500 | 10.49B |
-| `config_l.py` | 757M | 24 | 1536 | 16 | 6,6,6, 12,12,12, 16×18 | 256, 128, 96 | 0.50M | 2.5e-4 | 40,000 | 1,200 | 20.97B |
-
-Shared settings: context length 1024, bfloat16 autocast, AdamW (β1 = 0.9, β2 = 0.95, ε = 1e-8, weight decay 0.1 on linear weights), gradient clipping 1.0, linear warmup followed by cosine decay to 10% of the peak learning rate.
 
 ### Outputs and logging
 
-Checkpoints are written to `out/<wandb_run_name>/ckpt_iter_<N>.pt` whenever the validation loss improves. Each checkpoint stores the model state dict, the full `GPTConfig` (including the schedule), the iteration and the validation loss. Every `eval_interval` steps, rank 0 reports train/validation loss averaged over `eval_iters` batches. Throughput (`tok/s`) is the aggregate over all GPUs, measured on rank 0 between CUDA synchronizations.
+Checkpoints are written to `out/<wandb_run_name>/ckpt_iter_<N>.pt` whenever the validation loss improves.
 
 ### Expected results (Table 2, mean ± std over 3 seeds)
 
 | Params | Baseline val loss | Prism val loss | Throughput (8× H100) |
 |---|---|---|---|
-| 124M | 3.3748 ± 0.0027 | 3.3604 ± 0.0010 | 2875K tok/s (both) |
-| 354M | 2.9944 ± 0.0015 | 2.9873 ± 0.0020 | 1025K tok/s (both) |
-| 757M | 2.8106 ± 0.0002 | 2.8022 ± 0.0013 | 656K tok/s (both) |
+| 124M | 3.3748 ± 0.0027 | 3.3604 ± 0.0010 | 2875K tok/s |
+| 354M | 2.9944 ± 0.0015 | 2.9873 ± 0.0020 | 1025K tok/s  |
+| 757M | 2.8106 ± 0.0002 | 2.8022 ± 0.0013 | 656K tok/s  |
 
 ---
 
@@ -135,8 +122,6 @@ torchrun --standalone --nproc_per_node=8 training.py config/config_s.py --model_
   --n_heads_per_layer="(12,12,12,12,12,12,12,12,12,12,12,12)" \
   --n_kv_heads_per_layer="(6,6,6,6,6,6,6,6,6,6,6,6)"
 
-# MHA control with the same 4-8-12 schedule (Config-4)
-torchrun --standalone --nproc_per_node=8 training.py config/config_s.py --n_heads_per_layer="(4,4,8,8,12,12,12,12,12,12,12,12)"
 ```
 
 ---
@@ -153,35 +138,27 @@ python analyze_attn_distance.py \
   --batch_size 16 --n_batches 16 --fp32 --attn_query_frac 0.5
 ```
 
-The script rebuilds each model from the config stored in its checkpoint, recomputes the softmax attention weights explicitly (an eager copy of the same forward pass, since fused SDPA does not return weights), and averages the attention-weighted token distance over heads, query positions and validation sequences. It prints a per-layer table and writes `figures/attn_distance_<size>_q50.pdf`, containing both panels of Figure 5 with ±1 std seed bands.
+The script rebuilds each model from the config stored in its checkpoint, recomputes the softmax attention weights explicitly, and averages the attention-weighted token distance. It prints a per-layer table and writes `figures/attn_distance_<size>_q50.pdf`, containing both panels of Figure 5 with ±1 std seed bands.
 
 ---
 
 ## Downstream evaluation (Section 3.3, Table 3)
 
-`eval/eval.py` strips the `torch.compile` prefixes from a training checkpoint, saves it as `custom_model/pytorch_model.bin`, and calls the LM Evaluation Harness through a Hugging Face wrapper in `custom_model/` (`config.json` + modeling code, loaded with `trust_remote_code=True`). Set the checkpoint path and device at the bottom of the script. The paper reports zero-shot results on:
+We evaluate the model using the [LM Evaluation Harness](https://github.com/EleutherAI/lm-evaluation-harness) with a locally stored Hugging Face-compatible checkpoint.
+
+Set `MODEL_PATH` to the local directory containing the model checkpoint:
 
 ```bash
-lm_eval --model hf --model_args pretrained=custom_model,trust_remote_code=True \
+lm_eval --model hf \
+  --model_args pretrained=MODEL_PATH \
   --tasks hellaswag,piqa,winogrande,arc_easy,blimp,wikitext \
-  --device cuda:0 --batch_size auto --output_path results/
-```
-
-Table 3 reports accuracy for all tasks except WikiText (word perplexity), averaged over the three seeds.
+  --device cuda:0 \
+  --batch_size auto \
+  --output_path results/
+  ```
 
 ---
 
-## Implementation notes
-
-The following details are not specific to Prism and are shared exactly by the baseline:
-
-- **Blocks:** pre-norm blocks with RMSNorm (ε = 1e-6) and a final RMSNorm. There are no learned positional embeddings; positions come from RoPE (base 10000, rotate-half form) applied to queries and keys only.
-- **MLP:** SwiGLU with hidden width `int(8·d_model/3)` (2048, 2730 and 4096 for Small, Medium and Large).
-- **Linear layers:** these include bias terms. The `bias` config flag is not read by the model.
-- **Embeddings:** input embedding and LM head are tied, and the vocabulary is padded to 50,304.
-- **Initialization:** N(0, 0.02), with residual output projections scaled by (2L)^-1/2 as in GPT-2.
-- **Compilation:** each block is compiled separately with `torch.compile(fullgraph=True)`.
-- **Supported head dimensions:** every head dimension in the main schedules (256, 128, 96, 64) is a multiple of 32 and at most 256, so all layers use the same fused SDPA kernel as the baseline. Larger head dimensions (e.g. 384 in Config-6/8) still run correctly but fall back to a slower attention path.
 
 ## License
 

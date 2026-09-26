@@ -1,5 +1,14 @@
 
-wandb_project = "mhc-nanogpt-48"
+seed = 1337                        # paper: one run each with 1337, 1234, 1120
+out_dir = f"out/seed{seed}"        # checkpoints -> out/seed<seed>/<wandb_run_name>/
+wandb_run_name = "gqa_base_s"
+wandb_log = False                  # set True to log to Weights & Biases
+ 
+# head schedule (one entry per layer)
+n_heads_per_layer = (12,12,12,12,12,12,12,12,12,12,12,12)
+n_kv_heads_per_layer = (6,6,6,6,6,6,6,6,6,6,6,6)    
+
+wandb_project = "nanogpt"
 
 dataset = "fineweb100B"
 

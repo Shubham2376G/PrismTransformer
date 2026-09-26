@@ -27,7 +27,7 @@ torch._dynamo.config.cache_size_limit = 64
 # -----------------------------------------------------------------------------
 # default config values (can be overridden by config file)
 
-wandb_run_name = "prism_s3"
+wandb_run_name = "prism"
 
 
 out_dir = "out"
@@ -80,10 +80,16 @@ wandb_log_layer_cosine = True
 # If NCCL fails, set NCCL_IB_DISABLE=1 or use backend="gloo"
 backend = "nccl"
 
+# head schedule, set by the config file (one entry per layer)
+n_heads_per_layer = None
+
 # -----------------------------------------------------------------------------
 # load config file if provided
 exec(open(os.path.join(os.path.dirname(__file__), "configurator.py")).read())
 
+assert n_heads_per_layer is not None, "config must set n_heads_per_layer"
+assert len(n_heads_per_layer) == n_layer, (
+    f"n_heads_per_layer has {len(n_heads_per_layer)} entries, n_layer={n_layer}")
 
 out_dir = os.path.join(out_dir, wandb_run_name)
 
@@ -317,6 +323,7 @@ model_config = GPTConfig(
     n_embd=n_embd,
     dropout=dropout,
     bias=bias,
+    n_heads_per_layer=tuple(n_heads_per_layer),
 )
 
 model = GPT(model_config)

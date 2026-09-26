@@ -41,7 +41,7 @@ base_command = [
     "--model", "hf",
     "--model_args", "pretrained=../custom_model,trust_remote_code=True",
     "--tasks", "hellaswag",
-    "--device", "cuda:3",
+    "--device", "cuda",
     "--batch_size", "auto:2",
     "--output_path", "prism"
 ]

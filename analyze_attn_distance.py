@@ -33,14 +33,14 @@ independent of head count and head dimension (Vig & Belinkov, 2019).
 #  FILL THESE — one checkpoint path per training seed
 # =============================================================================
 BASELINE_CKPTS = [
-    # "out/baseline_seed1/ckpt_iter_35000.pt",
-    # "out/baseline_seed2/ckpt_iter_35000.pt",
-    # "out/baseline_seed3/ckpt_iter_35000.pt",
+    # "out/baseline_seed1/ckpt_iter.pt",
+    # "out/baseline_seed2/ckpt_iter.pt",
+    # "out/baseline_seed3/ckpt_iter.pt",
 ]
 PRISM_CKPTS = [
-    # "out/prism_seed1/ckpt_iter_35000.pt",
-    # "out/prism_seed2/ckpt_iter_35000.pt",
-    # "out/prism_seed3/ckpt_iter_35000.pt",
+    # "out/prism_seed1/ckpt_iter.pt",
+    # "out/prism_seed2/ckpt_iter.pt",
+    # "out/prism_seed3/ckpt_iter.pt",
 ]
 
 import argparse

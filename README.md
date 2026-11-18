@@ -17,7 +17,8 @@ The Prism Transformer replaces the uniform multi-head attention configuration (s
 ├── training_baseline.py      # Training script for the baseline  (imports model_baseline)
 ├── training_GQA.py           # Training script for GQA runs      (imports model_GQA)
 ├── configurator.py           # Executes the config file given on the command line
-├── analyze_attn_distance.py  # Per-layer attention-distance analysis (Section 4.1, Figure 5)
+├── analyze_attn_distance.py  # Per-layer attention-distance analysis (Section 4.1, Figure 4)
+├── representational_analysis.py  # representational analysis (Section 4.3, Figure 5)
 ├── config/
 │   ├── base_config_s.py      # Uniform baseline, Small  : 124M, 12 layers, d_model 768
 │   ├── prism_config_s.py     # Prism,            Small

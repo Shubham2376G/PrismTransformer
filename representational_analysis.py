@@ -5,7 +5,7 @@ Baseline vs Prism, 3 seeds each:
   (b) CKA heatmap + soft alignment     -- Few-NERD entity-final tokens, raw AND z-scored
   (c) per-layer entity-type linear probe       -- sentence-level train/test split
 
-Controls (null) = same-architecture, different-seed pairs.
+
 """
 import itertools, gc, numpy as np, torch, torch.nn as nn, torch.nn.functional as F
 import glob, os

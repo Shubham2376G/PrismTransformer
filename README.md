@@ -1,7 +1,5 @@
 # Prism Transformer: Progressive Head Schedules for Hierarchical Attention Processing
 
-Anonymous code release accompanying the ICLR 2027 submission. Anonymous mirror: https://anonymous.4open.science/r/PrismTransformer-593A/
-
 The Prism Transformer replaces the uniform multi-head attention configuration (same head count in every layer) with a **progressive head schedule**: early layers use fewer, wider heads and the head count increases with depth until it reaches the baseline value. All projection matrices keep their `d_model × d_model` shapes, so the parameter count and attention matmul FLOPs are identical to the uniform baseline. The only thing that changes between layers is how the fused QKV output is reshaped into heads.
 
 ---
@@ -180,8 +178,4 @@ lm_eval --model hf \
   ```
 
 ---
-
-
-## License
-
-Released for anonymous academic review. An open-source license will be added after the review period.
+ 
